@@ -3,6 +3,9 @@ package ru.horizonrussia.launcher;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -75,10 +78,8 @@ public class MainActivity extends Activity {
         // HEADER
         LinearLayout header = row();
 
-        TextView emblem = text("H", 30, gold, true);
-        emblem.setGravity(Gravity.CENTER);
-        emblem.setBackground(goldBorder(0xFF17140D, 16));
-        header.addView(emblem, new LinearLayout.LayoutParams(54, 54));
+        EmblemView emblem = new EmblemView();
+        header.addView(emblem, new LinearLayout.LayoutParams(60, 60));
 
         LinearLayout brand = column();
         brand.setPadding(13, 0, 0, 0);
@@ -172,6 +173,17 @@ public class MainActivity extends Activity {
         );
         news.setPadding(0, 10, 0, 0);
         right.addView(news);
+        news.setOnClickListener(v ->
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Новости HORIZON RUSSIA")
+                .setMessage(
+                    "Добро пожаловать в HORIZON RUSSIA!\\n\\n" +
+                    "НОВОСТЬ 1\\nРазработка проекта продолжается.\\n\\n" +
+                    "НОВОСТЬ 2\\nОбновлён дизайн игрового лаунчера."
+                )
+                .setPositiveButton("ЗАКРЫТЬ", null)
+                .show()
+        );
 
         // FOOTER
         TextView footer = text(
@@ -182,4 +194,44 @@ public class MainActivity extends Activity {
         footer.setPadding(4, 12, 4, 0);
         root.addView(footer);
     }
-}
+}\n
+    private class EmblemView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        EmblemView() {
+            super(MainActivity.this);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            canvas.save();
+            canvas.scale(getWidth() / 60f, getHeight() / 60f);
+
+            paint.setColor(gold);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2.2f);
+
+            Path shield = new Path();
+            shield.moveTo(30, 4);
+            shield.lineTo(51, 12);
+            shield.lineTo(47, 38);
+            shield.quadTo(42, 49, 30, 56);
+            shield.quadTo(18, 49, 13, 38);
+            shield.lineTo(9, 12);
+            shield.close();
+            canvas.drawPath(shield, paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setTextSize(25);
+            canvas.drawText("H", 30, 40, paint);
+
+            paint.setTextSize(10);
+            canvas.drawText("✦", 30, 17, paint);
+
+            canvas.restore();
+        }
+    }
+
