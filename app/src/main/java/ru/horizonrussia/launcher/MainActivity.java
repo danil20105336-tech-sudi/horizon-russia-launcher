@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
         footer.setPadding(4, 12, 4, 0);
         root.addView(footer);
     }
-}\n
+}
     private class EmblemView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
