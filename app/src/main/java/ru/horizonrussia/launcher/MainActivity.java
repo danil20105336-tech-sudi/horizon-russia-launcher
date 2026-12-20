@@ -88,8 +88,7 @@ public class MainActivity extends Activity {
         left.setBackground(shape(panel, 18));
         content.addView(left, lp(0, -1, 1.15f));
         left.addView(text("ДОБРО ПОЖАЛОВАТЬ", 11, 0xFFFF626B, true));
-        TextView title = text("ТВОЯ ИГРА.
-ТВОИ ПРАВИЛА.", 27, Color.WHITE, true);
+        TextView title = text("ТВОЯ ИГРА.\nТВОИ ПРАВИЛА.", 27, Color.WHITE, true);
         title.setPadding(0, 8, 0, 6);
         left.addView(title);
         left.addView(text("HORIZON RUSSIA — мир, в котором начинается твоя история.", 12, 0xFFB8BEC9, false));
