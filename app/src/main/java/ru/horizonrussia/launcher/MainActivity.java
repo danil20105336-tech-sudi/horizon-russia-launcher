@@ -114,8 +114,8 @@ public class MainActivity extends Activity {
             13, muted, false
         ));
 
-        View spacer = new View(this);
-        left.addView(spacer, lp(1, 0, 1));
+        View buttonGap = new View(this);
+        left.addView(buttonGap, lp(1, 18, 0));
 
         Button play = new Button(this);
         play.setText("ИГРАТЬ");
@@ -133,6 +133,9 @@ public class MainActivity extends Activity {
                 .setPositiveButton("ПОНЯТНО", null)
                 .show()
         );
+
+        View spacer = new View(this);
+        left.addView(spacer, lp(1, 0, 1));
 
         // RIGHT PANEL
         LinearLayout right = column();
