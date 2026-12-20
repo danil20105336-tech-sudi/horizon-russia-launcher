@@ -13,9 +13,9 @@ import android.view.View;
 import android.widget.*;
 
 public class MainActivity extends Activity {
-    private final int bg = Color.rgb(12, 14, 19);
-    private final int panel = Color.rgb(25, 28, 36);
-    private final int red = Color.rgb(224,  forty(32), 48);
+    private final int bg = Color.rgb(8, 9, 12);
+    private final int panel = Color.rgb(27, 25, 20);
+    private final int red = Color.rgb(212, 175, 55);
     private LinearLayout root;
 
     private int forty(int n) { return n; }
@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         LinearLayout header = row();
-        TextView emblem = text("H", 30, Color.WHITE, true);
+        TextView emblem = text("H", 30, Color.BLACK, true);
         emblem.setGravity(Gravity.CENTER);
         emblem.setBackground(shape(red, 14));
         header.addView(emblem, new LinearLayout.LayoutParams(48, 48));
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         left.setPadding(18, 18, 18, 18);
         left.setBackground(shape(panel, 18));
         content.addView(left, lp(0, -1, 1.15f));
-        left.addView(text("ДОБРО ПОЖАЛОВАТЬ", 11, 0xFFFF626B, true));
+        left.addView(text("ДОБРО ПОЖАЛОВАТЬ", 11, 0xFFD4AF37, true));
         TextView title = text("ТВОЯ ИГРА.\nТВОИ ПРАВИЛА.", 27, Color.WHITE, true);
         title.setPadding(0, 8, 0, 6);
         left.addView(title);
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         View spacer = new View(this); left.addView(spacer, lp(1, 0, 1));
         Button play = new Button(this);
         play.setText("СКАЧАТЬ ИГРУ");
-        play.setTextColor(Color.WHITE);
+        play.setTextColor(Color.BLACK);
         play.setTextSize(14);
         play.setAllCaps(false);
         play.setBackground(shape(red, 12));
@@ -104,17 +104,17 @@ public class MainActivity extends Activity {
 
         LinearLayout right = column();
         right.setPadding(18, 18, 18, 18);
-        right.setBackground(shape(0xFF1B202A, 18));
+        right.setBackground(shape(0xFF211D14, 18));
         LinearLayout.LayoutParams rp = lp(0, -1, 0.85f);
         rp.setMargins(12, 0, 0, 0);
         content.addView(right, rp);
         right.addView(text("СОСТОЯНИЕ ПРОЕКТА", 11, 0xFF9CA3AF, true));
-        TextView status = text("●  ОЖИДАЕТ ПОДКЛЮЧЕНИЯ", 14, 0xFFFFC45C, true);
+        TextView status = text("●  ОЖИДАЕТ ПОДКЛЮЧЕНИЯ", 14, 0xFFD4AF37, true);
         status.setPadding(0, 12, 0, 16);
         right.addView(status);
         right.addView(text("ИГРОВЫЕ СЕРВЕРЫ", 11, 0xFF9CA3AF, true));
         right.addView(text("Серверы появятся после настройки адреса проекта.", 13, Color.WHITE, false));
-        View line = new View(this); line.setBackgroundColor(0xFF343A46);
+        View line = new View(this); line.setBackgroundColor(0xFF514426);
         LinearLayout.LayoutParams lineLp = lp(-1, 1, 0); lineLp.setMargins(0, 16, 0, 14);
         right.addView(line, lineLp);
         right.addView(text("ПОСЛЕДНИЕ НОВОСТИ", 11, 0xFF9CA3AF, true));
