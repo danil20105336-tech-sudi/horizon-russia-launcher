@@ -2,41 +2,49 @@ package ru.horizonrussia.launcher;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 
 public class MainActivity extends Activity {
-    private final int bg = Color.rgb(8, 9, 12);
-    private final int panel = Color.rgb(27, 25, 20);
-    private final int red = Color.rgb(212, 175, 55);
-    private LinearLayout root;
+    private final int bg = Color.rgb(9, 10, 12);
+    private final int panel = Color.rgb(24, 23, 19);
+    private final int gold = Color.rgb(212, 175, 55);
+    private final int white = Color.WHITE;
+    private final int muted = 0xFFAAA69A;
 
-    private int forty(int n) { return n; }
-
-    @Override public void onCreate(Bundle state) {
+    @Override
+    public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        );
         buildUi();
     }
 
     private GradientDrawable shape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color); d.setCornerRadius(radius);
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        return d;
+    }
+
+    private GradientDrawable goldBorder(int color, int radius) {
+        GradientDrawable d = shape(color, radius);
+        d.setStroke(1, gold);
         return d;
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
         TextView t = new TextView(this);
-        t.setText(value); t.setTextSize(size); t.setTextColor(color);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
@@ -59,82 +67,116 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        root = column();
-        root.setPadding(22, 14, 22, 14);
+        LinearLayout root = column();
+        root.setPadding(24, 18, 24, 14);
         root.setBackgroundColor(bg);
         setContentView(root);
 
+        // HEADER
         LinearLayout header = row();
-        TextView emblem = text("H", 30, Color.BLACK, true);
+
+        TextView emblem = text("H", 30, gold, true);
         emblem.setGravity(Gravity.CENTER);
-        emblem.setBackground(shape(red, 14));
-        header.addView(emblem, new LinearLayout.LayoutParams(48, 48));
+        emblem.setBackground(goldBorder(0xFF17140D, 16));
+        header.addView(emblem, new LinearLayout.LayoutParams(54, 54));
+
         LinearLayout brand = column();
-        brand.setPadding(12, 0, 0, 0);
-        brand.addView(text("HORIZON RUSSIA", 19, Color.WHITE, true));
-        brand.addView(text("ROLEPLAY COMMUNITY", 10, 0xFF9CA3AF, true));
+        brand.setPadding(13, 0, 0, 0);
+        brand.addView(text("HORIZON RUSSIA", 21, white, true));
+        brand.addView(text("PREMIUM ROLEPLAY COMMUNITY", 9, gold, true));
         header.addView(brand, lp(0, -2, 1));
-        TextView version = text("LAUNCHER  •  v1.0.0", 11, 0xFF9CA3AF, true);
+
+        TextView version = text("LAUNCHER  •  v1.1.0", 10, muted, true);
         header.addView(version);
         root.addView(header);
 
-        View gap = new View(this); root.addView(gap, lp(1, 16, 0));
+        View gap = new View(this);
+        root.addView(gap, lp(1, 18, 0));
 
+        // MAIN CONTENT
         LinearLayout content = row();
         root.addView(content, lp(-1, 0, 1));
 
+        // LEFT PANEL
         LinearLayout left = column();
-        left.setPadding(18, 18, 18, 18);
-        left.setBackground(shape(panel, 18));
+        left.setPadding(22, 20, 22, 18);
+        left.setBackground(goldBorder(panel, 18));
         content.addView(left, lp(0, -1, 1.15f));
-        left.addView(text("ДОБРО ПОЖАЛОВАТЬ", 11, 0xFFD4AF37, true));
-        TextView title = text("ТВОЯ ИГРА.\nТВОИ ПРАВИЛА.", 27, Color.WHITE, true);
-        title.setPadding(0, 8, 0, 6);
-        left.addView(title);
-        left.addView(text("HORIZON RUSSIA — мир, в котором начинается твоя история.", 12, 0xFFB8BEC9, false));
-        View spacer = new View(this); left.addView(spacer, lp(1, 0, 1));
-        Button play = new Button(this);
-        play.setText("СКАЧАТЬ ИГРУ");
-        play.setTextColor(Color.BLACK);
-        play.setTextSize(14);
-        play.setAllCaps(false);
-        play.setBackground(shape(red, 12));
-        left.addView(play, lp(-1, 52, 0));
-        play.setOnClickListener(v -> new AlertDialogMessage().show("Игровой клиент пока не подключён. Когда появится проверенная ссылка на CRMP Mobile, добавим безопасную загрузку."));
 
+        left.addView(text("✦  ОФИЦИАЛЬНЫЙ ЛАУНЧЕР", 11, gold, true));
+
+        TextView title = text("ТВОЯ ИГРА.\nТВОИ ПРАВИЛА.", 29, white, true);
+        title.setPadding(0, 12, 0, 8);
+        left.addView(title);
+
+        left.addView(text(
+            "Добро пожаловать в HORIZON RUSSIA.\nСоздай свою историю в мире RolePlay.",
+            13, muted, false
+        ));
+
+        View spacer = new View(this);
+        left.addView(spacer, lp(1, 0, 1));
+
+        Button play = new Button(this);
+        play.setText("ИГРАТЬ");
+        play.setTextColor(Color.BLACK);
+        play.setTextSize(15);
+        play.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        play.setAllCaps(false);
+        play.setBackground(shape(gold, 13));
+        left.addView(play, lp(-1, 54, 0));
+
+        play.setOnClickListener(v ->
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("HORIZON RUSSIA")
+                .setMessage("Игровой клиент CRMP Mobile пока не подключён. После получения проверенной ссылки добавим загрузку и запуск игры.")
+                .setPositiveButton("ПОНЯТНО", null)
+                .show()
+        );
+
+        // RIGHT PANEL
         LinearLayout right = column();
-        right.setPadding(18, 18, 18, 18);
-        right.setBackground(shape(0xFF211D14, 18));
+        right.setPadding(20, 18, 20, 18);
+        right.setBackground(shape(0xFF171715, 18));
+
         LinearLayout.LayoutParams rp = lp(0, -1, 0.85f);
-        rp.setMargins(12, 0, 0, 0);
+        rp.setMargins(14, 0, 0, 0);
         content.addView(right, rp);
-        right.addView(text("СОСТОЯНИЕ ПРОЕКТА", 11, 0xFF9CA3AF, true));
-        TextView status = text("●  ОЖИДАЕТ ПОДКЛЮЧЕНИЯ", 14, 0xFFD4AF37, true);
-        status.setPadding(0, 12, 0, 16);
+
+        right.addView(text("СТАТУС ПРОЕКТА", 11, gold, true));
+
+        TextView status = text("●  ОЖИДАЕТ ПОДКЛЮЧЕНИЯ", 14, 0xFFE5C66B, true);
+        status.setPadding(0, 12, 0, 18);
         right.addView(status);
-        right.addView(text("ИГРОВЫЕ СЕРВЕРЫ", 11, 0xFF9CA3AF, true));
-        right.addView(text("Серверы появятся после настройки адреса проекта.", 13, Color.WHITE, false));
-        View line = new View(this); line.setBackgroundColor(0xFF514426);
-        LinearLayout.LayoutParams lineLp = lp(-1, 1, 0); lineLp.setMargins(0, 16, 0, 14);
+
+        right.addView(text("ИГРОВЫЕ СЕРВЕРЫ", 11, gold, true));
+        right.addView(text(
+            "Список серверов появится после подключения проекта.",
+            13, white, false
+        ));
+
+        View line = new View(this);
+        line.setBackgroundColor(0xFF514426);
+        LinearLayout.LayoutParams lineLp = lp(-1, 1, 0);
+        lineLp.setMargins(0, 17, 0, 15);
         right.addView(line, lineLp);
-        right.addView(text("ПОСЛЕДНИЕ НОВОСТИ", 11, 0xFF9CA3AF, true));
-        TextView news = text("Добро пожаловать в HORIZON RUSSIA!\nСледи за обновлениями проекта.", 13, Color.WHITE, false);
+
+        right.addView(text("ПОСЛЕДНИЕ НОВОСТИ", 11, gold, true));
+
+        TextView news = text(
+            "HORIZON RUSSIA открывает свои двери!\nСледи за новостями и обновлениями проекта.",
+            13, white, false
+        );
         news.setPadding(0, 10, 0, 0);
         right.addView(news);
 
-        TextView footer = text("HORIZON RUSSIA  ©  2026                                      СКОРО В ИГРЕ", 10, 0xFF737B89, true);
-        footer.setGravity(Gravity.CENTER_VERTICAL);
+        // FOOTER
+        TextView footer = text(
+            "HORIZON RUSSIA  ©  2026                         PREMIUM ROLEPLAY",
+            10, muted, true
+        );
+        footer.setGravity(Gravity.CENTER);
         footer.setPadding(4, 12, 4, 0);
         root.addView(footer);
-    }
-
-    private class AlertDialogMessage {
-        void show(String message) {
-            new android.app.AlertDialog.Builder(MainActivity.this)
-                .setTitle("HORIZON RUSSIA")
-                .setMessage(message)
-                .setPositiveButton("ПОНЯТНО", null)
-                .show();
-        }
     }
 }
