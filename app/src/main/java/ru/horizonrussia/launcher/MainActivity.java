@@ -79,7 +79,8 @@ public class MainActivity extends Activity {
         LinearLayout header = row();
 
         EmblemView emblem = new EmblemView();
-        header.addView(emblem, new LinearLayout.LayoutParams(60, 60));
+        int emblemSize = (int) (72 * getResources().getDisplayMetrics().density);
+        header.addView(emblem, new LinearLayout.LayoutParams(emblemSize, emblemSize));
 
         LinearLayout brand = column();
         brand.setPadding(13, 0, 0, 0);
@@ -206,7 +207,18 @@ private class EmblemView extends View {
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             canvas.save();
-            canvas.scale(getWidth() / 60f, getHeight() / 60f);
+            float scale = Math.min(getWidth(), getHeight()) / 60f;
+            canvas.translate((getWidth() - 60 * scale) / 2f, (getHeight() - 60 * scale) / 2f);
+            canvas.scale(scale, scale);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(24, 23, 19));
+            canvas.drawCircle(30, 30, 29, paint);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.8f);
+            paint.setColor(gold);
+            canvas.drawCircle(30, 30, 28, paint);
 
             paint.setColor(gold);
             paint.setStyle(Paint.Style.STROKE);
