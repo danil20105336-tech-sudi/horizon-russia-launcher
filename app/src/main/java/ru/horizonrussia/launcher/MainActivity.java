@@ -2,6 +2,8 @@ package ru.horizonrussia.launcher;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -18,6 +20,9 @@ public class MainActivity extends Activity {
     private final int gold = Color.rgb(212, 175, 55);
     private final int white = Color.WHITE;
     private final int muted = 0xFFAAA69A;
+    private final Handler serverHandler = new Handler(Looper.getMainLooper());
+    private boolean serverCheckRunning = false;
+    private Runnable serverRefreshTask;
 
     @Override
     public void onCreate(Bundle state) {
@@ -160,9 +165,26 @@ public class MainActivity extends Activity {
             "HORIZON RUSSIA — СЕРВЕР №1\\n185.207.214.14:3029\\nПроверка сервера...",
             13, white, false
         );
-        serverInfo.setPadding(0, 10, 0, 0);
+        serverInfo.setPadding(0, 10, 0, 10);
         right.addView(serverInfo);
+
+        TextView refreshButton = text("↻  ОБНОВИТЬ", 11, gold, true);
+        refreshButton.setGravity(Gravity.CENTER);
+        refreshButton.setPadding(12, 8, 12, 8);
+        refreshButton.setBackground(shape(0xFF302817, 10));
+        refreshButton.setOnClickListener(v -> checkGameServer(status, serverInfo));
+        right.addView(refreshButton, lp(-1, 42, 0));
+
         checkGameServer(status, serverInfo);
+
+        serverRefreshTask = new Runnable() {
+            @Override
+            public void run() {
+                checkGameServer(status, serverInfo);
+                serverHandler.postDelayed(this, 30000);
+            }
+        };
+        serverHandler.postDelayed(serverRefreshTask, 30000);
 
         View line = new View(this);
         line.setBackgroundColor(0xFF514426);
@@ -202,6 +224,8 @@ public class MainActivity extends Activity {
 
 
     private void checkGameServer(TextView status, TextView details) {
+        if (serverCheckRunning) return;
+        serverCheckRunning = true;
         status.setText("●  ПРОВЕРКА СЕРВЕРА...");
 
         new Thread(() -> {
@@ -248,12 +272,13 @@ public class MainActivity extends Activity {
 
                 int maxPlayers = (buffer[14] & 255) |
                     ((buffer[15] & 255) << 8);
+                int slots = maxPlayers > 0 ? maxPlayers : 100;
 
                 resultStatus = "●  СЕРВЕР ДОСТУПЕН";
                 resultDetails =
                     "HORIZON RUSSIA — СЕРВЕР №1\\n" +
                     "185.207.214.14:3029\\n" +
-                    "Онлайн: " + players + " / " + maxPlayers;
+                    "Онлайн: " + players + " / " + slots;
 
             } catch (Exception e) {
                 resultStatus = "●  НЕТ ОТВЕТА";
@@ -269,13 +294,22 @@ public class MainActivity extends Activity {
             final String finalDetails = resultDetails;
 
             runOnUiThread(() -> {
+                serverCheckRunning = false;
                 status.setText(finalStatus);
                 details.setText(finalDetails);
             });
         }).start();
     }
 
-private class EmblemView extends View {
+@Override
+    protected void onDestroy() {
+        if (serverRefreshTask != null) {
+            serverHandler.removeCallbacks(serverRefreshTask);
+        }
+        super.onDestroy();
+    }
+
+    private class EmblemView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         EmblemView() {
