@@ -155,10 +155,14 @@ public class MainActivity extends Activity {
         right.addView(status);
 
         right.addView(text("ИГРОВЫЕ СЕРВЕРЫ", 11, gold, true));
-        right.addView(text(
-            "Список серверов появится после подключения проекта.",
+
+        TextView serverInfo = text(
+            "HORIZON RUSSIA — СЕРВЕР №1\\n185.207.214.14:3029\\nПроверка сервера...",
             13, white, false
-        ));
+        );
+        serverInfo.setPadding(0, 10, 0, 0);
+        right.addView(serverInfo);
+        checkGameServer(status, serverInfo);
 
         View line = new View(this);
         line.setBackgroundColor(0xFF514426);
@@ -194,6 +198,81 @@ public class MainActivity extends Activity {
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(4, 12, 4, 0);
         root.addView(footer);
+    }
+
+
+    private void checkGameServer(TextView status, TextView details) {
+        status.setText("●  ПРОВЕРКА СЕРВЕРА...");
+
+        new Thread(() -> {
+            String resultStatus;
+            String resultDetails;
+
+            java.net.DatagramSocket socket = null;
+
+            try {
+                byte[] packet = {
+                    83, 65, 77, 80,
+                    (byte)185, (byte)207, (byte)214, (byte)14,
+                    (byte)0xD5, 0x0B, 105
+                };
+
+                socket = new java.net.DatagramSocket();
+                socket.setSoTimeout(4000);
+
+                java.net.DatagramPacket request =
+                    new java.net.DatagramPacket(
+                        packet, packet.length,
+                        java.net.InetAddress.getByName("185.207.214.14"),
+                        3029
+                    );
+
+                socket.send(request);
+
+                byte[] buffer = new byte[1500];
+                java.net.DatagramPacket response =
+                    new java.net.DatagramPacket(buffer, buffer.length);
+
+                socket.receive(response);
+
+                int len = response.getLength();
+
+                if (len < 16 || buffer[0] != 83 ||
+                    buffer[1] != 65 || buffer[2] != 77 ||
+                    buffer[3] != 80 || buffer[10] != 105) {
+                    throw new Exception("Неизвестный ответ сервера");
+                }
+
+                int players = (buffer[12] & 255) |
+                    ((buffer[13] & 255) << 8);
+
+                int maxPlayers = (buffer[14] & 255) |
+                    ((buffer[15] & 255) << 8);
+
+                resultStatus = "●  СЕРВЕР ДОСТУПЕН";
+                resultDetails =
+                    "HORIZON RUSSIA — СЕРВЕР №1\\n" +
+                    "185.207.214.14:3029\\n" +
+                    "Онлайн: " + players + " / " + maxPlayers;
+
+            } catch (Exception e) {
+                resultStatus = "●  НЕТ ОТВЕТА";
+                resultDetails =
+                    "HORIZON RUSSIA — СЕРВЕР №1\\n" +
+                    "185.207.214.14:3029\\n" +
+                    "Не удалось получить ответ.";
+            } finally {
+                if (socket != null) socket.close();
+            }
+
+            final String finalStatus = resultStatus;
+            final String finalDetails = resultDetails;
+
+            runOnUiThread(() -> {
+                status.setText(finalStatus);
+                details.setText(finalDetails);
+            });
+        }).start();
     }
 
 private class EmblemView extends View {
